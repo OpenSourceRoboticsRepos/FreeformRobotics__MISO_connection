@@ -124,7 +124,7 @@ Tested on 2027-01-01/02 on a second computer (CPU only, 3 cores), at 3c19b9b, wi
 1. *Modified Greedy-CM is right as it is.* Alg. 3 matches children by the index of the connection point, to imitate modules whose connection points differ. Sorting by index is therefore intended, and only the comment in the code is misleading.
 2. *C4 used another measure than the paper.* The paper gives the gain of TBB over IM relative to 2n (4 to 9 %), with up to 24 hours per pair. Our finished n = 31 pairs give 6.5 % with TBB's own number and 5.2 % with recounted steps. C4 as written before the runs still fails, but there is no contradiction with the paper. The sample is small and biased to easy pairs.
 3. *The figures can be compared.* Fig. 12(a), read from the pixels of the figure, rises by 0.592 steps per module for IM and 1.042 for Modified Greedy-CM. Ours: 0.591 (CNL_Pairing), 1.043, and 0.734 for POINTER_Pairing. In issue #1 the first author also explains that CNL_Pairing.py generates the results.
-4. *POINTER_Pairing does not always give 99* on the human example: 97 in 4 and 99 in 26 of 30 new processes. Ties seem to be broken by the memory order of the nodes. Its other numbers also change a little from run to run (2075 to 2080 optimal acyclic pairs here, 2104 above). CNL_Pairing always gave 91.
+4. *POINTER_Pairing does not always give 99* on the human example: 97 in 4 and 99 in 26 of 30 new processes. Ties seem to be broken by the memory order of the nodes. Its other numbers also change a little from run to run (2064 to 2080 optimal acyclic pairs here, 2104 above). CNL_Pairing always gave 91.
 
 **Runs**
 | | Result |
@@ -143,7 +143,7 @@ Tested on 2027-01-01/02 on a second computer (CPU only, 3 cores), at 3c19b9b, wi
 | only `round()` | 2909 | 2909 |
 | only the bound without index 0 | 2986 | 2844 |
 | both | 2986 | 2986 |
-- Without the index 0 term the sum is a valid bound: one step changes the in-degree of one module by one. It was above the optimum in 0 of the 4200 pairs, against 1550 acyclic and 717 cyclic pairs as shipped.
+- Without the index 0 term the sum is a valid bound: one step changes the in-degree of one module by one. Computed on the complete matrices it was above the optimum in 0 of the 4200 pairs, against 1550 acyclic and 717 cyclic pairs with the index 0 term. The code computes it after cutting the cycles; there it is still above the true optimum in 124 of the 1214 pairs with cycles (290 as shipped), for the same reason as the cost below.
 - Time: 1.7 s instead of 1.6 s for all acyclic small pairs. At n = 31, 7 instead of 10 pairs finish in 60 s: two no longer stop at once, one no longer stops at 18 s. One other pair took 51 s instead of 29 s.
 - Pairs with cycles: with both corrections TBB's matching is optimal in 945 of 1214 pairs, but its number in only 196, because the cut connection is not in the cost.
 - Branch `package` (folder `TBB/results` created): number = optimum in 2431 of 2986 acyclic pairs. It starts from `IM_bound = n` and returns no matrix in 464 pairs, where it does not find less than n or stops at once. With both corrections and `IM_bound = 2n`: 2986 of 2986.
@@ -152,3 +152,4 @@ Tested on 2027-01-01/02 on a second computer (CPU only, 3 cores), at 3c19b9b, wi
 
 **Not repeated here**: Matrix2, Matrix3, Matrix4, the isomorphic pairs, the pointer enumeration and `space.py`. Lines 6 to 18 of Alg. 1 (all root and bifurcation modules as start) are not in the released files and were not tested.
 
+**Final test**: fresh clone of this branch, new image. The demo ended with PASS in 15 s (91, 99, POINTER_Pairing 99), and `experiments.py small` took 24 s and gave the counts above for CNL_Pairing, Modified Greedy-CM and TBB. With the patch applied and a new build, TBB was optimal, with the right number, in 2986 of 2986 acyclic pairs.
