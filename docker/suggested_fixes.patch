@@ -1,0 +1,122 @@
+diff --git a/IM/CNL_Pairing.py b/IM/CNL_Pairing.py
+index b74fdba..a06a8c0 100644
+--- a/IM/CNL_Pairing.py
++++ b/IM/CNL_Pairing.py
+@@ -120,7 +120,7 @@ class CNL_Pairing():
+             if self.D[sequence.index(tu[0])][sequence.index(tu[1])] != 1:
+                 self.D[sequence.index(tu[0])][sequence.index(tu[1])] += 1
+         #print(self.D)
+-        error= int(np.linalg.norm(self.D, ord='fro') ** 2)
++        error= int(round(np.linalg.norm(self.D, ord='fro') ** 2))
+         if printer==True:
+             print('error:{}'.format(error))
+         return self.D, error
+diff --git a/IM/CON_Pairing.py b/IM/CON_Pairing.py
+index d8955d2..2704cec 100644
+--- a/IM/CON_Pairing.py
++++ b/IM/CON_Pairing.py
+@@ -111,7 +111,7 @@ class CON_Pairing():
+             if self.D[sequence.index(tu[0])][sequence.index(tu[1])] != 1:
+                 self.D[sequence.index(tu[0])][sequence.index(tu[1])] += 1
+         #print(self.D)
+-        error= int(np.linalg.norm(self.D, ord='fro') ** 2)
++        error= int(round(np.linalg.norm(self.D, ord='fro') ** 2))
+         if printer==True:
+             print('error:{}'.format(error))
+ 
+diff --git a/IM/Greedy_CM.py b/IM/Greedy_CM.py
+index 2d20ef3..b1ea643 100644
+--- a/IM/Greedy_CM.py
++++ b/IM/Greedy_CM.py
+@@ -98,7 +98,7 @@ class CM():
+                 X2_new[sequence.index(i), sequence.index(j)] = 1
+         self.D=X2_new - self.A.matrix
+ 
+-        error= int(np.linalg.norm(self.D, ord='fro') ** 2)
++        error= int(round(np.linalg.norm(self.D, ord='fro') ** 2))
+         if printer==True:
+             print('error:{}'.format(error))
+         return self.D, error
+diff --git a/IM/Matrix2tree.py b/IM/Matrix2tree.py
+index cac1f9a..6979f59 100644
+--- a/IM/Matrix2tree.py
++++ b/IM/Matrix2tree.py
+@@ -136,8 +136,7 @@ class Matrix2tree():
+                                     if child.parent_C in dup[1]:
+                                         number = ''
+                                         for l in child.pointer:
+-                                            if l!=[0] and l != [1]:# delete '0' and '1' in pointer
+-                                                number = number+''.join(map(str, l))
++                                            number = number+''.join(map(str, l))
+                                         if number=='':
+                                             number='0'
+                                         Current_number.append((int(number), child.pointer))
+@@ -163,14 +162,14 @@ class Matrix2tree():
+                             Bifurcation.remove(B)
+                         Bifurcation=list(set(Bifurcation))
+                         break
++        return [''.join(str(CN) for CNL in self.nodes[root].pointer for CN in CNL) for root in self.roots]
+ 
+     def Pointer_int(self, printer=True):
+         #pointers ready
+         for node in self.nodes:
+             sig = ''
+             for l in node.pointer:
+-                if l != [0] and l != [1]:  # delete '0' and '1' in pointer
+-                    sig = sig+''.join((map(str, l)))
++                sig = sig+''.join((map(str, l)))
+             if sig=='':
+                 sig='0'
+             node.pointer=int(sig)
+diff --git a/IM/POINTER_Pairing.py b/IM/POINTER_Pairing.py
+index d1b459a..95ac579 100644
+--- a/IM/POINTER_Pairing.py
++++ b/IM/POINTER_Pairing.py
+@@ -131,7 +131,7 @@ class POINTER_Pairing():
+             if self.D[sequence.index(tu[0])][sequence.index(tu[1])] != 1:
+                 self.D[sequence.index(tu[0])][sequence.index(tu[1])] += 1
+         #print(self.D)
+-        error= int(np.linalg.norm(self.D, ord='fro') ** 2)
++        error= int(round(np.linalg.norm(self.D, ord='fro') ** 2))
+         if printer==True:
+             print('error:{}'.format(error))
+         return self.D, error
+diff --git a/TBB/EXP_Pairing.py b/TBB/EXP_Pairing.py
+index 9191021..c371e1c 100644
+--- a/TBB/EXP_Pairing.py
++++ b/TBB/EXP_Pairing.py
+@@ -212,7 +212,7 @@ class EXP_Pairing():
+         for i in range(1, 7):
+             A_C[i] += sum(A_C[i+1:])
+             B_C[i] += sum(B_C[i+1:])
+-        lower_b=np.sum(abs(np.array(A_C)-np.array(B_C)))
++        lower_b=np.sum(abs(np.array(A_C[1:])-np.array(B_C[1:])))
+         if printer==True:
+             print('lower bound: {}'.format(lower_b))
+ 
+diff --git a/TBB/run_EXP.py b/TBB/run_EXP.py
+index 0d0f15f..ea24a3d 100644
+--- a/TBB/run_EXP.py
++++ b/TBB/run_EXP.py
+@@ -27,7 +27,7 @@ for n in p(range(3, N)):
+     B.CNL_cal()
+     B.tree_render(printer=False, draw=False)
+ 
+-    test_exp=EXP_Pairing.EXP_Pairing(A, B, matrix_type='Matrix22_')
++    test_exp=EXP_Pairing.EXP_Pairing(A, B, n, matrix_type='Matrix1_')
+ 
+     test_exp.EXP_pairing(printer=False)
+     error_exp=test_exp.UPPER
+diff --git a/TBB/run_EXP_mp.py b/TBB/run_EXP_mp.py
+index e457eaa..5c12439 100644
+--- a/TBB/run_EXP_mp.py
++++ b/TBB/run_EXP_mp.py
+@@ -29,7 +29,7 @@ def train_on_parameter(n):
+     B.CNL_cal()
+     B.tree_render(printer=False, draw=False)
+ 
+-    test_exp=EXP_Pairing.EXP_Pairing(A, B)
++    test_exp=EXP_Pairing.EXP_Pairing(A, B, n, matrix_type='Matrix1_')
+ 
+     test_exp.EXP_pairing(printer=False)
+     error_exp=test_exp.UPPER
